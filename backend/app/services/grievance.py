@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.models.department import Department
 from app.models.ticket import Ticket
 from app.schemas.grievance import GrievanceSubmission
+from app.services.attachment import remove_attachment, save_attachment
 
 
 def generate_unique_ticket_number(db: Session) -> str:
@@ -34,15 +35,20 @@ def get_department_by_token(db: Session, department_token: str) -> Department:
     return department
 
 
-def submit_grievance(
+async def submit_grievance(
     db: Session,
     department_token: str,
     payload: GrievanceSubmission,
+    attachment=None,
 ) -> Ticket:
     department = get_department_by_token(db, department_token)
+    ticket_number = generate_unique_ticket_number(db)
+    metadata = {}
+    if attachment is not None and hasattr(attachment, "read"):
+        metadata = await save_attachment(ticket_number, attachment)
 
     ticket = Ticket(
-        ticket_number=generate_unique_ticket_number(db),
+        ticket_number=ticket_number,
         department_id=department.id,
         submitter_type=payload.submitter_type.value,
         submitter_name=payload.submitter_name,
@@ -52,12 +58,14 @@ def submit_grievance(
         subject=payload.subject,
         description=payload.description,
         status="Submitted",
+        **metadata,
     )
     db.add(ticket)
     try:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
+        remove_attachment(metadata)
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Could not generate a unique ticket number",

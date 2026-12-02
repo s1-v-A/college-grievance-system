@@ -1,4 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pathlib import Path
 
 
 class Settings(BaseSettings):
@@ -13,6 +14,8 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_access_token_expire_minutes: int = 60
     public_base_url: str = "http://localhost:3000"
+    attachment_storage_dir: Path = Path("/var/lib/college-grievance-system/attachments")
+    attachment_max_bytes: int = 5 * 1024 * 1024
 
 
 settings = Settings()

@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Request, status
+from fastapi.exceptions import RequestValidationError
+from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.db.database import get_db
@@ -22,9 +24,35 @@ router = APIRouter(prefix="/grievance", tags=["public grievances"])
     status_code=status.HTTP_201_CREATED,
     include_in_schema=False,
 )
-def submit(
+async def submit(
     department_token: str,
-    payload: GrievanceSubmission,
+    request: Request,
     db: Session = Depends(get_db),
 ):
-    return submit_grievance(db, department_token, payload)
+    if request.headers.get("content-type", "").lower().startswith("multipart/form-data"):
+        form = await request.form()
+        attachment = form.get("attachment")
+        payload_data = {
+            key: form.get(key)
+            for key in (
+                "submitter_type",
+                "submitter_name",
+                "submitter_email",
+                "submitter_phone",
+                "category",
+                "subject",
+                "description",
+            )
+        }
+        try:
+            payload = GrievanceSubmission.model_validate(payload_data)
+        except ValidationError as exc:
+            raise RequestValidationError(exc.errors()) from exc
+    else:
+        try:
+            payload = GrievanceSubmission.model_validate(await request.json())
+        except ValidationError as exc:
+            raise RequestValidationError(exc.errors()) from exc
+        attachment = None
+
+    return await submit_grievance(db, department_token, payload, attachment)
