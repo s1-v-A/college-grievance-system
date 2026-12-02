@@ -252,13 +252,16 @@ export async function addTicketResponse(
   return response.json();
 }
 
-export async function downloadTicketAttachment(id: number) {
+export async function downloadTicketAttachment(
+  id: number,
+  fallbackFilename = "attachment",
+) {
   const response = await adminRequest(`/admin/tickets/${id}/attachment`);
   if (!response.ok) throw new Error(await readError(response));
   const blob = await response.blob();
   const disposition = response.headers.get("content-disposition") || "";
   const match = disposition.match(/filename="?([^";]+)"?/);
-  return { blob, filename: match?.[1] || "attachment" };
+  return { blob, filename: match?.[1] || fallbackFilename };
 }
 
 export async function getDepartments(): Promise<Department[]> {

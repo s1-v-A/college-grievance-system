@@ -28,6 +28,7 @@ export default function AdminLayout({
     const token = getAdminToken();
     if (!token) {
       router.replace("/admin/login");
+      queueMicrotask(() => setChecking(false));
       return;
     }
     getAdminProfile()

@@ -90,8 +90,12 @@ export default function AdminTicketDetailPage() {
 
   async function downloadAttachment() {
     setError("");
+    if (!ticket) return;
     try {
-      const result = await downloadTicketAttachment(ticketId);
+      const result = await downloadTicketAttachment(
+        ticketId,
+        ticket.attachment_original_name || "attachment",
+      );
       const url = URL.createObjectURL(result.blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -237,7 +241,7 @@ export default function AdminTicketDetailPage() {
                   onValueChange={(value) => void changePriority(value)}
                   disabled={saving}
                 >
-                  <SelectTrigger className="h-9 w-full">
+                  <SelectTrigger aria-label="Priority" className="h-9 w-full">
                     <SelectValue placeholder="Not set" />
                   </SelectTrigger>
                   <SelectContent>
@@ -254,7 +258,7 @@ export default function AdminTicketDetailPage() {
                   onValueChange={(value) => void changeStatus(value)}
                   disabled={saving}
                 >
-                  <SelectTrigger className="h-9 w-full">
+                  <SelectTrigger aria-label="Status" className="h-9 w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

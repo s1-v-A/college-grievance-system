@@ -48,7 +48,19 @@ async def save_attachment(ticket_number: str, upload: UploadFile) -> dict:
     extension = _validate_magic(content_type, content)
     storage_root = settings.attachment_storage_dir.resolve()
     ticket_directory = storage_root / ticket_number
-    ticket_directory.mkdir(parents=True, exist_ok=True)
+    try:
+        storage_root.mkdir(parents=True, exist_ok=True)
+        ticket_directory.mkdir(parents=True, exist_ok=True)
+        if not ticket_directory.resolve().is_relative_to(storage_root):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid attachment storage path",
+            )
+    except OSError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Could not prepare attachment storage",
+        ) from exc
 
     stored_name = f"{uuid.uuid4().hex}.{extension}"
     stored_path = ticket_directory / stored_name
