@@ -3,11 +3,13 @@ from fastapi import FastAPI
 from app.routers.auth import router as auth_router
 from app.routers.departments import router as departments_router
 from app.routers.grievances import router as grievances_router
+from app.routers.admin_tickets import router as admin_tickets_router
 
 app = FastAPI(title="College Grievance System")
 app.include_router(auth_router)
 app.include_router(departments_router)
 app.include_router(grievances_router)
+app.include_router(admin_tickets_router)
 
 
 @app.get("/")
