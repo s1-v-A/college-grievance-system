@@ -51,8 +51,17 @@ alembic check
 alembic downgrade -1
 ```
 
-The initial admin account is not created automatically. Insert or provision
-an admin through the database/migration workflow before production login.
+The initial admin account is not created automatically. For local development,
+run the one-time bootstrap command from `backend/`:
+
+```bash
+./.venv/bin/python -m app.cli create-admin
+```
+
+It prompts for the admin name and email and securely prompts for a password
+(12 or more characters). It only runs when `ENVIRONMENT=development` and the
+admin table is empty; it stores a bcrypt hash and does not add an API endpoint.
+This bootstrap command is not available in production.
 
 ## Tests
 
