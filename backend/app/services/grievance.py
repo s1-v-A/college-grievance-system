@@ -14,7 +14,7 @@ from app.schemas.grievance import GrievanceSubmission
 def generate_unique_ticket_number(db: Session) -> str:
     while True:
         date_prefix = datetime.now(timezone.utc).strftime("%Y%m%d")
-        ticket_number = f"GRV-{date_prefix}-{secrets.token_hex(4).upper()}"
+        ticket_number = f"GRV-{date_prefix}-{secrets.token_hex(8).upper()}"
         existing = db.scalar(
             select(Ticket).where(Ticket.ticket_number == ticket_number)
         )
