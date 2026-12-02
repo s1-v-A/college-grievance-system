@@ -25,6 +25,7 @@ export default function AdminDepartmentsPage() {
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<Department | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [copiedUrl, setCopiedUrl] = useState("");
 
   function loadDepartments() {
     setLoading(true);
@@ -100,11 +101,13 @@ export default function AdminDepartmentsPage() {
 
   async function copyUrl(url: string) {
     await navigator.clipboard.writeText(url);
+    setCopiedUrl(url);
+    window.setTimeout(() => setCopiedUrl(""), 2000);
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Departments</h1>
           <p className="text-sm text-muted-foreground">
@@ -232,7 +235,7 @@ export default function AdminDepartmentsPage() {
                         className="mt-3"
                         onClick={() => void copyUrl(url)}
                       >
-                        Copy URL
+                        {copiedUrl === url ? "Copied" : "Copy URL"}
                       </Button>
                     </div>
                   </div>

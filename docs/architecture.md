@@ -103,7 +103,8 @@ Only administrators require authentication in V1.
 
 Students and teachers do not need accounts to submit grievances.
 
-Authentication implementation details will be decided during backend design.
+Authentication uses bcrypt password hashes and JWT bearer tokens.
+Protected admin routes use the `get_current_admin` FastAPI dependency.
 
 
 ## Backend Responsibilities

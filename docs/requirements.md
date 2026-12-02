@@ -52,6 +52,7 @@ Additional fields will be decided later.
 - Under Review
 - Responded
 - Resolved
+- Closed
 
 ## V1 Exclusions
 

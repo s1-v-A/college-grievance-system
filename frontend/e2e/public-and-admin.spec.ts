@@ -165,6 +165,16 @@ async function mockAdminApi(page: import("@playwright/test").Page) {
   );
 }
 
+test("unknown pages show 404 navigation", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/does-not-exist");
+  await expect(page.getByText("Page not found")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go home" })).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Track ticket" }),
+  ).toBeVisible();
+});
+
 test("public grievance submission", async ({ page }) => {
   await mockPublicApi(page);
   await page.goto("/grievance");

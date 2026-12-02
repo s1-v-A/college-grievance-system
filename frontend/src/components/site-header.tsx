@@ -9,10 +9,10 @@ export function SiteHeader() {
   return (
     <header className="border-b bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        <Link href="/" className="font-semibold text-lg">
+        <Link href="/" className="text-sm font-semibold md:text-lg">
           College Grievance Support
         </Link>
-        <nav className="flex items-center gap-5 text-sm">
+        <nav className="flex items-center gap-3 text-xs md:gap-5 md:text-sm">
           <Link href="/grievance" className="hover:text-primary">
             Submit grievance
           </Link>

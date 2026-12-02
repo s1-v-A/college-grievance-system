@@ -83,3 +83,9 @@
 - Backend deployment
 - Frontend deployment
 - Final testing
+
+## Implemented V1 status
+
+Phases 1 through 10 and the public/admin frontend implementations are present.
+Final polish covers production documentation, responsive behavior, navigation,
+404 handling, and end-to-end verification.
