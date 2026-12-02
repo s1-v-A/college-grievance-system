@@ -155,3 +155,20 @@ def test_ticket_number_collision_returns_conflict(grievance_client, monkeypatch)
     )
 
     assert response.status_code == 409
+
+
+def test_public_department_discovery(grievance_client):
+    client, _, department_id = grievance_client
+
+    listed = client.get("/public/departments")
+    assert listed.status_code == 200
+    assert listed.json()[0]["id"] == department_id
+    assert listed.json()[0]["name"] == "Student Services"
+    assert "qr_token" in listed.json()[0]
+
+    details = client.get("/public/departments/public-department-token")
+    assert details.status_code == 200
+    assert details.json()["code"] == "STUDENT"
+
+    missing = client.get("/public/departments/missing-token")
+    assert missing.status_code == 404

@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     public_base_url: str = "http://localhost:3000"
     attachment_storage_dir: Path = Path("/var/lib/college-grievance-system/attachments")
     attachment_max_bytes: int = 5 * 1024 * 1024
+    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
 
 
 settings = Settings()
