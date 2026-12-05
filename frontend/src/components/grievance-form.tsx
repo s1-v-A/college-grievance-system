@@ -29,36 +29,29 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
-type GrievanceFormProps = {
-  fixedDepartment?: PublicDepartment;
-};
-
-export function GrievanceForm({ fixedDepartment }: GrievanceFormProps) {
+export function GrievanceForm() {
   const router = useRouter();
   const [departments, setDepartments] = useState<PublicDepartment[]>([]);
-  const [departmentToken, setDepartmentToken] = useState(
-    fixedDepartment?.qr_token || "",
-  );
-  const [loadingDepartments, setLoadingDepartments] = useState(!fixedDepartment);
+  const [departmentId, setDepartmentId] = useState("");
+  const [loadingDepartments, setLoadingDepartments] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submitterType, setSubmitterType] = useState("Student");
   const [category, setCategory] = useState("");
 
   useEffect(() => {
-    if (fixedDepartment) return;
     getPublicDepartments()
       .then(setDepartments)
       .catch((cause) =>
         setError(cause instanceof Error ? cause.message : "Could not load departments."),
       )
       .finally(() => setLoadingDepartments(false));
-  }, [fixedDepartment]);
+  }, []);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    if (!departmentToken) {
+    if (!departmentId) {
       setError("Please select a department.");
       return;
     }
@@ -68,6 +61,7 @@ export function GrievanceForm({ fixedDepartment }: GrievanceFormProps) {
     }
 
     const form = new FormData(event.currentTarget);
+    form.set("department_id", departmentId);
     form.set("submitter_type", submitterType);
     form.set("category", category);
 
@@ -88,10 +82,9 @@ export function GrievanceForm({ fixedDepartment }: GrievanceFormProps) {
 
     setSubmitting(true);
     try {
-      const result = await submitGrievance(departmentToken, form);
+      const result = await submitGrievance(form);
       const departmentName =
-        fixedDepartment?.name ||
-        departments.find((department) => department.qr_token === departmentToken)?.name ||
+        departments.find((department) => department.id === Number(departmentId))?.name ||
         "Department";
       router.push(
         `/grievance/success?ticket=${encodeURIComponent(result.ticket_number)}&department=${encodeURIComponent(departmentName)}`,
@@ -120,42 +113,32 @@ export function GrievanceForm({ fixedDepartment }: GrievanceFormProps) {
           </Alert>
         )}
         <form onSubmit={handleSubmit} className="space-y-6">
-          {fixedDepartment ? (
-            <div className="space-y-2">
-              <Label>Department</Label>
-              <div className="rounded-lg border bg-muted/40 px-3 py-2">
-                <p className="font-medium">{fixedDepartment.name}</p>
-                {fixedDepartment.description && (
-                  <p className="text-sm text-muted-foreground">
-                    {fixedDepartment.description}
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <Label htmlFor="department">Department *</Label>
-              <Select
-                value={departmentToken}
-                onValueChange={setDepartmentToken}
-                disabled={loadingDepartments}
-              >
-                <SelectTrigger id="department" className="h-10 w-full">
-                  <SelectValue placeholder="Choose a department" />
-                </SelectTrigger>
-                <SelectContent>
-                  {departments.map((department) => (
-                    <SelectItem
-                      key={department.id}
-                      value={department.qr_token}
-                    >
-                      {department.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+          <div className="space-y-2">
+            <Label htmlFor="department">Department *</Label>
+            <Select
+              value={departmentId}
+              onValueChange={setDepartmentId}
+              disabled={loadingDepartments || departments.length === 0}
+            >
+              <SelectTrigger id="department" className="h-10 w-full">
+                <SelectValue
+                  placeholder={loadingDepartments ? "Loading departments..." : "Choose a department"}
+                />
+              </SelectTrigger>
+              <SelectContent>
+                {departments.map((department) => (
+                  <SelectItem key={department.id} value={String(department.id)}>
+                    {department.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {!loadingDepartments && departments.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                No departments are currently available. Please try again later.
+              </p>
+            )}
+          </div>
 
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2">
@@ -171,12 +154,10 @@ export function GrievanceForm({ fixedDepartment }: GrievanceFormProps) {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="submitter_name">Name *</Label>
+              <Label htmlFor="submitter_name">Name (optional)</Label>
               <Input
                 id="submitter_name"
                 name="submitter_name"
-                required
-                minLength={2}
                 maxLength={255}
               />
             </div>
@@ -216,17 +197,6 @@ export function GrievanceForm({ fixedDepartment }: GrievanceFormProps) {
                 <SelectItem value="Other">Other</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="subject">Subject *</Label>
-            <Input
-              id="subject"
-              name="subject"
-              required
-              minLength={10}
-              maxLength={255}
-            />
           </div>
 
           <div className="space-y-2">

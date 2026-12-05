@@ -8,4 +8,7 @@ class PublicDepartment(BaseModel):
     name: str
     code: str
     description: str | None
-    qr_token: str
+
+
+class PublicGrievanceUrl(BaseModel):
+    url: str

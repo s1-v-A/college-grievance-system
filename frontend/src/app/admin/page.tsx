@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2, QrCode } from "lucide-react";
 
 import { getAdminTickets, type AdminTicket } from "@/lib/api";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -40,6 +40,12 @@ export default function AdminDashboardPage() {
         <p className="text-sm text-muted-foreground">
           Overview of recent grievance activity.
         </p>
+        <Button asChild className="mt-4">
+          <Link href="/admin/grievance-qr">
+            <QrCode />
+            Grievance QR
+          </Link>
+        </Button>
       </div>
       {loading && (
         <div className="flex items-center gap-2 text-muted-foreground">
@@ -95,7 +101,7 @@ export default function AdminDashboardPage() {
                     <div>
                       <p className="font-medium">{ticket.ticket_number}</p>
                       <p className="text-sm text-muted-foreground">
-                        {ticket.department_name} - {ticket.subject}
+                        {ticket.department_name} - {ticket.category}
                       </p>
                     </div>
                     <Badge>{ticket.status}</Badge>

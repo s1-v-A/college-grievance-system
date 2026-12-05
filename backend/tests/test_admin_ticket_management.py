@@ -29,7 +29,6 @@ def ticket_client():
             name="Academic Office",
             code="ACA",
             description="Academic support",
-            qr_token="academic-token",
         )
         db.add_all([admin, department])
         db.flush()
@@ -42,7 +41,6 @@ def ticket_client():
             submitter_email="alex@example.com",
             submitter_phone="+1 555 123 4567",
             category="Academic",
-            subject="Incorrect timetable",
             description="The timetable contains an incorrect room assignment.",
             priority="Medium",
             status="Submitted",
@@ -92,7 +90,7 @@ def test_list_and_get_ticket_details(ticket_client):
             "status": "Submitted",
             "priority": "Medium",
             "submitter_type": "Student",
-            "search": "timetable",
+            "search": "Alex",
         },
     )
     assert listed.status_code == 200

@@ -1,6 +1,6 @@
 # College Grievance & Support System
 
-V1 provides public grievance submission and tracking, department QR links,
+V1 provides public grievance submission and tracking, a global grievance QR,
 admin ticket management, department management, secure attachment downloads,
 and Playwright end-to-end coverage.
 
@@ -99,7 +99,8 @@ cd ../backend
 ## API entry points
 
 - Public department discovery: `/public/departments`
-- Public grievance submission: `/grievance/{qr_token}/submit`
+- Public grievance submission: `POST /grievance`
+- Global grievance URL: `/grievance` (based on `PUBLIC_BASE_URL`)
 - Public ticket tracking: `/public/tickets/track`
 - Admin authentication: `/auth/login`, `/auth/me`
 - Admin departments: `/admin/departments`

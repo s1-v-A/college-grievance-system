@@ -35,7 +35,6 @@ def track_ticket(db: Session, ticket_number: str) -> dict:
         "department": ticket.department.name,
         "status": ticket.status,
         "priority": ticket.priority,
-        "subject": ticket.subject,
         "created_at": ticket.created_at,
         "updated_at": ticket.updated_at,
         "responses": public_responses,

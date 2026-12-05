@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { AlertCircle, Loader2, Plus } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
 
 import {
   createDepartment,
@@ -25,7 +24,6 @@ export default function AdminDepartmentsPage() {
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<Department | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const [copiedUrl, setCopiedUrl] = useState("");
 
   function loadDepartments() {
     setLoading(true);
@@ -94,24 +92,13 @@ export default function AdminDepartmentsPage() {
     setError("");
   }
 
-  function grievanceUrl(department: Department) {
-    if (typeof window === "undefined") return department.grievance_url;
-    return `${window.location.origin}/grievance/${department.qr_token}`;
-  }
-
-  async function copyUrl(url: string) {
-    await navigator.clipboard.writeText(url);
-    setCopiedUrl(url);
-    window.setTimeout(() => setCopiedUrl(""), 2000);
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Departments</h1>
           <p className="text-sm text-muted-foreground">
-            Manage department grievance links and QR codes.
+            Manage the departments available on the public grievance form.
           </p>
         </div>
         <Button onClick={openCreate}>
@@ -201,7 +188,6 @@ export default function AdminDepartmentsPage() {
       ) : (
         <div className="grid gap-4 lg:grid-cols-2">
           {departments.map((department) => {
-            const url = grievanceUrl(department);
             return (
               <Card key={department.id}>
                 <CardHeader className="flex-row items-start justify-between">
@@ -223,22 +209,6 @@ export default function AdminDepartmentsPage() {
                       {department.description}
                     </p>
                   )}
-                  <div className="flex flex-col items-center gap-3 rounded-lg border p-4 sm:flex-row">
-                    <QRCodeSVG value={url} size={144} level="M" />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm text-muted-foreground">Grievance URL</p>
-                      <p className="mt-1 break-all text-sm font-medium">{url}</p>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="mt-3"
-                        onClick={() => void copyUrl(url)}
-                      >
-                        {copiedUrl === url ? "Copied" : "Copy URL"}
-                      </Button>
-                    </div>
-                  </div>
                 </CardContent>
               </Card>
             );

@@ -8,7 +8,7 @@ Admins can:
 
 - View departments
 - Create/edit departments
-- Generate department QR codes
+- View, download, and print the global grievance QR code
 - View tickets
 - Filter/search tickets
 - View ticket details
@@ -86,4 +86,4 @@ V1 does not provide fully anonymous submissions.
 
 The system uses a no-login submission process.
 
-Name is required, while email and phone are optional.
+Name, email, and phone are optional.

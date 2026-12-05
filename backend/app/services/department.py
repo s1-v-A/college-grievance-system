@@ -1,25 +1,10 @@
-import secrets
-
 from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.config import settings
 from app.models.department import Department
 from app.schemas.department import DepartmentCreate, DepartmentUpdate
-
-
-def public_grievance_url(token: str) -> str:
-    return f"{settings.public_base_url.rstrip('/')}/grievance/{token}"
-
-
-def generate_unique_qr_token(db: Session) -> str:
-    while True:
-        token = secrets.token_urlsafe(32)
-        existing = db.scalar(select(Department).where(Department.qr_token == token))
-        if existing is None:
-            return token
 
 
 def department_response(department: Department) -> dict:
@@ -28,8 +13,6 @@ def department_response(department: Department) -> dict:
         "name": department.name,
         "code": department.code,
         "description": department.description,
-        "qr_token": department.qr_token,
-        "grievance_url": public_grievance_url(department.qr_token),
         "created_at": department.created_at,
         "updated_at": department.updated_at,
     }
@@ -52,7 +35,6 @@ def create_department(db: Session, payload: DepartmentCreate) -> Department:
         name=payload.name,
         code=payload.code,
         description=payload.description,
-        qr_token=generate_unique_qr_token(db),
     )
     db.add(department)
     try:
@@ -61,7 +43,7 @@ def create_department(db: Session, payload: DepartmentCreate) -> Department:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Department code or grievance token already exists",
+            detail="A department with this code already exists",
         ) from exc
     db.refresh(department)
     return department
@@ -101,7 +83,7 @@ def update_department(
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Department code or grievance token already exists",
+            detail="A department with this code already exists",
         ) from exc
     db.refresh(department)
     return department

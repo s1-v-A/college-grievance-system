@@ -23,25 +23,22 @@ def generate_unique_ticket_number(db: Session) -> str:
             return ticket_number
 
 
-def get_department_by_token(db: Session, department_token: str) -> Department:
-    department = db.scalar(
-        select(Department).where(Department.qr_token == department_token)
-    )
+def get_department(db: Session, department_id: int) -> Department:
+    department = db.get(Department, department_id)
     if department is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Department grievance link not found",
+            detail="Department not found",
         )
     return department
 
 
 async def submit_grievance(
     db: Session,
-    department_token: str,
     payload: GrievanceSubmission,
     attachment=None,
 ) -> Ticket:
-    department = get_department_by_token(db, department_token)
+    department = get_department(db, payload.department_id)
     ticket_number = generate_unique_ticket_number(db)
     metadata = {}
     if attachment is not None and hasattr(attachment, "read"):
@@ -55,7 +52,6 @@ async def submit_grievance(
         submitter_email=str(payload.submitter_email) if payload.submitter_email else None,
         submitter_phone=payload.submitter_phone,
         category=payload.category,
-        subject=payload.subject,
         description=payload.description,
         status="Submitted",
         **metadata,

@@ -30,7 +30,6 @@ class PublicTicketTrackingResponse(BaseModel):
     department: str
     status: str
     priority: str | None
-    subject: str
     created_at: datetime
     updated_at: datetime
     responses: list[PublicTicketResponseHistory]

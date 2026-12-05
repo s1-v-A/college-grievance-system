@@ -11,26 +11,35 @@ class SubmitterType(str, Enum):
 
 
 class GrievanceSubmission(BaseModel):
+    department_id: int = Field(gt=0)
     submitter_type: SubmitterType
-    submitter_name: str = Field(min_length=2, max_length=255)
+    submitter_name: str | None = Field(default=None, max_length=255)
     submitter_email: EmailStr | None = None
     submitter_phone: str | None = Field(default=None, max_length=50)
     category: str = Field(min_length=2, max_length=100)
-    subject: str = Field(min_length=10, max_length=255)
     description: str = Field(min_length=10, max_length=10000)
     attachment: str | None = Field(default=None, max_length=500)
 
     @field_validator(
         "submitter_name",
         "category",
-        "subject",
         "description",
+        mode="before",
     )
     @classmethod
-    def strip_text_fields(cls, value: str) -> str:
+    def strip_text_fields(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
         value = value.strip()
         if not value:
-            raise ValueError("Field must not be empty")
+            return None
+        return value
+
+    @field_validator("submitter_email", mode="before")
+    @classmethod
+    def normalize_empty_email(cls, value: str | None) -> str | None:
+        if isinstance(value, str) and not value.strip():
+            return None
         return value
 
     @field_validator("submitter_phone")

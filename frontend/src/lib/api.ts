@@ -6,7 +6,6 @@ export type PublicDepartment = {
   name: string;
   code: string;
   description: string | null;
-  qr_token: string;
 };
 
 export type SubmissionResponse = {
@@ -23,7 +22,6 @@ export type TrackingResponse = {
   department: string;
   status: string;
   priority: string | null;
-  subject: string;
   created_at: string;
   updated_at: string;
   responses: Array<{ message: string; created_at: string }>;
@@ -40,8 +38,6 @@ export type Department = {
   name: string;
   code: string;
   description: string | null;
-  qr_token: string;
-  grievance_url: string;
   created_at: string;
   updated_at: string;
 };
@@ -52,9 +48,8 @@ export type AdminTicket = {
   department_id: number;
   department_name: string;
   submitter_type: string;
-  submitter_name: string;
+  submitter_name: string | null;
   category: string;
-  subject: string;
   priority: string | null;
   status: string;
   created_at: string;
@@ -133,27 +128,24 @@ export async function getPublicDepartments(): Promise<PublicDepartment[]> {
   return response.json();
 }
 
-export async function getPublicDepartment(
-  qrToken: string,
-): Promise<PublicDepartment> {
-  const response = await fetch(
-    `${API_BASE_URL}/public/departments/${encodeURIComponent(qrToken)}`,
-    { cache: "no-store" },
-  );
+export async function submitGrievance(
+  payload: FormData,
+): Promise<SubmissionResponse> {
+  const response = await fetch(`${API_BASE_URL}/grievance`, {
+    method: "POST",
+    body: payload,
+  });
   if (!response.ok) throw new Error(await readError(response));
   return response.json();
 }
 
-export async function submitGrievance(
-  departmentToken: string,
-  payload: FormData,
-): Promise<SubmissionResponse> {
-  const response = await fetch(
-    `${API_BASE_URL}/grievance/${encodeURIComponent(departmentToken)}/submit`,
-    { method: "POST", body: payload },
-  );
+export async function getGlobalGrievanceUrl(): Promise<string> {
+  const response = await fetch(`${API_BASE_URL}/public/departments/grievance-url`, {
+    cache: "no-store",
+  });
   if (!response.ok) throw new Error(await readError(response));
-  return response.json();
+  const result: { url: string } = await response.json();
+  return result.url;
 }
 
 export async function trackTicket(

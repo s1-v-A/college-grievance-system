@@ -61,9 +61,8 @@ class AdminTicketListItem(BaseModel):
     department_id: int
     department_name: str
     submitter_type: str
-    submitter_name: str
+    submitter_name: str | None
     category: str
-    subject: str
     priority: str | None
     status: str
     created_at: datetime
@@ -78,11 +77,10 @@ class AdminTicketDetail(BaseModel):
     department_id: int
     department_name: str
     submitter_type: str
-    submitter_name: str
+    submitter_name: str | None
     submitter_email: str | None
     submitter_phone: str | None
     category: str
-    subject: str
     description: str
     priority: str | None
     status: str

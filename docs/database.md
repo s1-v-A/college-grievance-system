@@ -22,7 +22,6 @@ Fields:
 - name
 - code
 - description
-- qr_token
 - created_at
 - updated_at
 
@@ -36,11 +35,10 @@ Fields:
 - ticket_number
 - department_id
 - submitter_type
-- submitter_name
+- submitter_name (optional)
 - submitter_email
 - submitter_phone
 - category
-- subject
 - description
 - priority
 - status

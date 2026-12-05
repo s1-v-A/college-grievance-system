@@ -82,7 +82,5 @@ class DepartmentResponse(BaseModel):
     name: str
     code: str
     description: str | None
-    qr_token: str
-    grievance_url: str
     created_at: datetime
     updated_at: datetime

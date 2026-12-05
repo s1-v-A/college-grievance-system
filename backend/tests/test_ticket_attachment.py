@@ -36,7 +36,6 @@ def attachment_client():
             name="Student Affairs",
             code="SA",
             description="Student support",
-            qr_token="attachment-token",
         )
         db.add_all([admin, department])
         db.flush()
@@ -47,7 +46,6 @@ def attachment_client():
             submitter_type="Student",
             submitter_name="Attachment Student",
             category="Student Support",
-            subject="Attachment test ticket",
             description="Testing secure attachment storage.",
             status="Submitted",
             attachment_original_name="document.pdf",
@@ -91,15 +89,15 @@ def multipart_payload():
         "submitter_name": (None, "Upload Student"),
         "submitter_email": (None, "upload@example.com"),
         "category": (None, "Student Support"),
-        "subject": (None, "Secure attachment upload"),
         "description": (None, "A valid PDF attachment is included with this grievance."),
     }
 
 
 def test_valid_multipart_attachment_upload(attachment_client):
     client, engine, _, temp_directory = attachment_client
-
     payload = multipart_payload()
+    payload.pop("submitter_name")
+    payload["department_id"] = (None, "1")
     payload["attachment"] = (
         "untrusted-name.pdf",
         b"%PDF-1.4-valid-document",
@@ -107,7 +105,7 @@ def test_valid_multipart_attachment_upload(attachment_client):
     )
 
     response = client.post(
-        "/grievance/attachment-token/submit",
+        "/grievance",
         files=payload,
     )
 
@@ -120,6 +118,7 @@ def test_valid_multipart_attachment_upload(attachment_client):
             select(Ticket).where(Ticket.ticket_number == body["ticket_number"])
         )
         assert ticket is not None
+        assert ticket.submitter_name is None
         assert ticket.attachment_original_name == "untrusted-name.pdf"
         assert ticket.attachment_stored_name.endswith(".pdf")
         assert ticket.attachment_content_type == "application/pdf"
@@ -132,6 +131,7 @@ def test_valid_multipart_attachment_upload(attachment_client):
 def test_invalid_attachment_type_is_rejected(attachment_client):
     client, _, _, _ = attachment_client
     payload = multipart_payload()
+    payload["department_id"] = (None, "1")
     payload["attachment"] = (
         "malware.exe",
         b"MZ\x90\x00executable",
@@ -139,7 +139,7 @@ def test_invalid_attachment_type_is_rejected(attachment_client):
     )
 
     response = client.post(
-        "/grievance/attachment-token/submit",
+        "/grievance",
         files=payload,
     )
 
@@ -149,6 +149,7 @@ def test_invalid_attachment_type_is_rejected(attachment_client):
 def test_attachment_content_mismatch_is_rejected(attachment_client):
     client, _, _, _ = attachment_client
     payload = multipart_payload()
+    payload["department_id"] = (None, "1")
     payload["attachment"] = (
         "document.pdf",
         b"plain text but claimed to be pdf",
@@ -156,7 +157,7 @@ def test_attachment_content_mismatch_is_rejected(attachment_client):
     )
 
     response = client.post(
-        "/grievance/attachment-token/submit",
+        "/grievance",
         files=payload,
     )
 
@@ -166,6 +167,7 @@ def test_attachment_content_mismatch_is_rejected(attachment_client):
 def test_oversized_attachment_is_rejected(attachment_client):
     client, _, _, _ = attachment_client
     payload = multipart_payload()
+    payload["department_id"] = (None, "1")
     payload["attachment"] = (
         "large.pdf",
         b"%PDF-" + (b"0" * (settings.attachment_max_bytes + 1)),
@@ -173,7 +175,7 @@ def test_oversized_attachment_is_rejected(attachment_client):
     )
 
     response = client.post(
-        "/grievance/attachment-token/submit",
+        "/grievance",
         files=payload,
     )
 

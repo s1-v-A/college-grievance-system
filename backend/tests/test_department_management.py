@@ -48,7 +48,7 @@ def department_client():
     engine.dispose()
 
 
-def test_create_department_generates_unique_public_url(department_client):
+def test_create_department_returns_department_fields(department_client):
     response = department_client.post(
         "/admin/departments",
         json={
@@ -62,15 +62,20 @@ def test_create_department_generates_unique_public_url(department_client):
     body = response.json()
     assert body["name"] == "Information Technology"
     assert body["code"] == "IT"
-    assert body["qr_token"]
-    assert body["grievance_url"].endswith(f"/grievance/{body['qr_token']}")
+    assert set(body) == {
+        "id",
+        "name",
+        "code",
+        "description",
+        "created_at",
+        "updated_at",
+    }
 
     second = department_client.post(
         "/admin/departments",
         json={"name": "Examinations", "code": "EXAM"},
     )
     assert second.status_code == 201
-    assert second.json()["qr_token"] != body["qr_token"]
 
 
 def test_department_crud_and_update(department_client):

@@ -5,21 +5,20 @@
 1. Open grievance form
 2. Select department
 3. Select Student or Teacher
-4. Enter name
+4. Optionally enter name
 5. Enter optional contact information
 6. Select category
-7. Enter subject
-8. Enter description
-9. Optionally attach a file
-10. Submit grievance
-11. System creates a ticket
-12. User receives a ticket/reference ID
+7. Enter description
+8. Optionally attach a file
+9. Submit grievance
+10. System creates a ticket
+11. User receives a ticket/reference ID
 
-## Student / Teacher — QR Submission
+## Student / Teacher — Global QR Submission
 
-1. Scan department QR code
+1. Scan the global grievance QR code
 2. Grievance form opens
-3. Department is automatically selected
+3. Select a department
 4. Fill in grievance details
 5. Submit grievance
 6. System creates a ticket
@@ -45,5 +44,5 @@
 2. Create department
 3. Enter department details
 4. System creates department
-5. System generates unique grievance URL/QR code
-6. Admin can view/download the QR code
+5. Admin opens the reusable global grievance QR
+6. Admin can download or print the QR code

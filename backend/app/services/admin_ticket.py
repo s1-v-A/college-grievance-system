@@ -45,7 +45,6 @@ def list_tickets(
         statement = statement.where(
             Ticket.ticket_number.ilike(pattern)
             | Ticket.submitter_name.ilike(pattern)
-            | Ticket.subject.ilike(pattern)
         )
 
     statement = statement.order_by(Ticket.created_at.desc(), Ticket.id.desc())
@@ -61,7 +60,6 @@ def ticket_list_item(ticket: Ticket) -> dict:
         "submitter_type": ticket.submitter_type,
         "submitter_name": ticket.submitter_name,
         "category": ticket.category,
-        "subject": ticket.subject,
         "priority": ticket.priority,
         "status": ticket.status,
         "created_at": ticket.created_at,
@@ -80,7 +78,6 @@ def ticket_detail(ticket: Ticket) -> dict:
         "submitter_email": ticket.submitter_email,
         "submitter_phone": ticket.submitter_phone,
         "category": ticket.category,
-        "subject": ticket.subject,
         "description": ticket.description,
         "priority": ticket.priority,
         "status": ticket.status,

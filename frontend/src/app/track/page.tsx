@@ -90,7 +90,7 @@ function TrackContent() {
         <Card>
           <CardHeader>
             <CardTitle>{result.ticket_number}</CardTitle>
-            <CardDescription>{result.subject}</CardDescription>
+            <CardDescription>Grievance tracking details</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
             <div className="grid gap-4 sm:grid-cols-3">

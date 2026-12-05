@@ -103,7 +103,7 @@ export default function AdminTicketsPage() {
             className="pl-9"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Ticket, name, or subject"
+            placeholder="Ticket or name"
           />
         </div>
         <Select value={departmentId} onValueChange={setDepartmentId}>
@@ -183,7 +183,7 @@ export default function AdminTicketsPage() {
                 <TableHead>Ticket</TableHead>
                 <TableHead>Department</TableHead>
                 <TableHead>Submitter</TableHead>
-                <TableHead>Subject</TableHead>
+                <TableHead>Category</TableHead>
                 <TableHead>Priority</TableHead>
                 <TableHead>Status</TableHead>
               </TableRow>
@@ -200,8 +200,8 @@ export default function AdminTicketsPage() {
                     </Link>
                   </TableCell>
                   <TableCell>{ticket.department_name}</TableCell>
-                  <TableCell>{ticket.submitter_name}</TableCell>
-                  <TableCell className="max-w-72 truncate">{ticket.subject}</TableCell>
+                  <TableCell>{ticket.submitter_name || "Not provided"}</TableCell>
+                  <TableCell className="max-w-72 truncate">{ticket.category}</TableCell>
                   <TableCell>{ticket.priority || "Not set"}</TableCell>
                   <TableCell><Badge>{ticket.status}</Badge></TableCell>
                 </TableRow>

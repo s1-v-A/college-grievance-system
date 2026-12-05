@@ -3,13 +3,12 @@
 ## Submitter
 
 - Type: Student / Teacher — Required
-- Name — Required
+- Name — Optional
 - Email — Optional
 - Phone — Optional
 
 ## Grievance
 
-- Subject — Required
 - Description — Required
 - Category — Required
 - Attachment — Optional

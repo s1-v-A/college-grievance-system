@@ -152,17 +152,13 @@ export default function AdminTicketDetailPage() {
             <CardHeader><CardTitle>Grievance details</CardTitle></CardHeader>
             <CardContent className="space-y-5">
               <div>
-                <p className="text-sm text-muted-foreground">Subject</p>
-                <p className="font-medium">{ticket.subject}</p>
-              </div>
-              <div>
                 <p className="text-sm text-muted-foreground">Description</p>
                 <p className="whitespace-pre-wrap">{ticket.description}</p>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <p className="text-sm text-muted-foreground">Submitter</p>
-                  <p className="font-medium">{ticket.submitter_name}</p>
+                  <p className="font-medium">{ticket.submitter_name || "Not provided"}</p>
                   <p className="text-sm">{ticket.submitter_type}</p>
                 </div>
                 <div>

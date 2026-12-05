@@ -15,11 +15,13 @@ review, manage, and respond to these submissions.
 - No account required
 - Can submit a grievance
 - Can submit through the normal website
-- Can access a department-specific form through QR code
+- Can open the public form using the global grievance QR code
+- Can choose a department on the public form
 
 ### 2. Admin
 - Secure login
 - Create and manage departments
+- View, download, and print one global grievance QR code
 - View grievances
 - Filter grievances by department/status
 - Open grievance details
@@ -29,16 +31,15 @@ review, manage, and respond to these submissions.
 ## Departments
 
 - Admin can create departments.
-- Each department has its own grievance submission link.
-- Each department has a unique QR code.
-- Scanning the QR code opens the grievance form for that department.
+- The public grievance form lists available departments.
+- The global QR code opens the public grievance form without preselecting a department.
 
 ## Grievance
 
 A grievance contains:
 - Department
 - Submitter type (Student / Teacher)
-- Subject
+- Optional submitter name
 - Description
 - Date/time
 - Status

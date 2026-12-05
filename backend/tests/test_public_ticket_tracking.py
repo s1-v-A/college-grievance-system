@@ -29,7 +29,6 @@ def tracking_client():
             name="Student Affairs",
             code="SA",
             description="Student support",
-            qr_token="student-affairs-token",
         )
         db.add_all([admin, department])
         db.flush()
@@ -42,7 +41,6 @@ def tracking_client():
             submitter_email="private@example.com",
             submitter_phone="+1 555 987 6543",
             category="Student Support",
-            subject="Hostel maintenance",
             description="Private issue description",
             priority="High",
             status="Responded",
@@ -86,7 +84,15 @@ def test_public_ticket_tracking(tracking_client):
     assert body["department"] == "Student Affairs"
     assert body["status"] == "Responded"
     assert body["priority"] == "High"
-    assert body["subject"] == "Hostel maintenance"
+    assert set(body) == {
+        "ticket_number",
+        "department",
+        "status",
+        "priority",
+        "created_at",
+        "updated_at",
+        "responses",
+    }
     assert len(body["responses"]) == 1
     assert body["responses"][0]["message"] == "A maintenance team has been assigned."
     assert "admin_id" not in body["responses"][0]

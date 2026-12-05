@@ -27,11 +27,10 @@ class Ticket(Base):
         index=True,
     )
     submitter_type: Mapped[str] = mapped_column(String(20), nullable=False)
-    submitter_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    submitter_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     submitter_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
     submitter_phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
     category: Mapped[str] = mapped_column(String(100), nullable=False)
-    subject: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     priority: Mapped[str | None] = mapped_column(String(50), nullable=True)
     attachment_original_name: Mapped[str | None] = mapped_column(String(255), nullable=True)

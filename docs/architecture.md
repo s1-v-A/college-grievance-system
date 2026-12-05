@@ -63,25 +63,23 @@ PostgreSQL
 Tickets / Departments / Responses
 
 
-## Department QR Flow
+## Global Grievance QR Flow
 
-Each department has a unique public grievance URL.
+The global grievance URL is `/grievance`, based on `PUBLIC_BASE_URL`.
 
 Example:
 
-/grievance/<department-token>
+/grievance
 
-The QR code points to this URL.
+The single reusable QR code points to this URL.
 
 When the QR code is scanned:
-
-1. User opens the department grievance page.
-2. System identifies the department.
-3. Department is automatically selected.
-4. User fills the grievance form.
-5. Frontend sends the ticket to FastAPI.
-6. FastAPI validates and stores the ticket.
-7. System generates a ticket ID.
+1. User opens the normal grievance form.
+2. User selects a department from the current public department list.
+3. User fills the grievance details.
+4. Frontend submits the department ID and form data to FastAPI.
+5. FastAPI validates the department and stores the ticket.
+6. System generates a ticket ID.
 
 
 ## Admin Ticket Flow
@@ -127,7 +125,7 @@ FastAPI will handle:
 Next.js will handle:
 
 - Public grievance forms
-- QR-based grievance pages
+- Global grievance QR display and download
 - Admin dashboard
 - Ticket views
 - Department management UI

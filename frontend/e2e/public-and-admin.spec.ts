@@ -6,8 +6,6 @@ const initialDepartment = {
   name: "Student Services",
   code: "STUDENT",
   description: "Student support",
-  qr_token: "qr-token-123",
-  grievance_url: "http://localhost:3000/grievance/qr-token-123",
   created_at: "2026-12-02T12:00:00Z",
   updated_at: "2026-12-02T12:00:00Z",
 };
@@ -16,8 +14,6 @@ let department: {
   name: string;
   code: string;
   description: string | null;
-  qr_token: string;
-  grievance_url: string;
   created_at: string;
   updated_at: string;
 } = { ...initialDepartment };
@@ -28,11 +24,10 @@ const ticket = {
   department_id: 1,
   department_name: "Student Services",
   submitter_type: "Student",
-  submitter_name: "Alex Student",
+  submitter_name: null,
   submitter_email: "alex@example.com",
   submitter_phone: "+1 555 123 4567",
   category: "Student Support",
-  subject: "Hostel maintenance",
   description: "The hostel room has a maintenance issue.",
   priority: "Medium",
   status: "Submitted",
@@ -54,10 +49,10 @@ async function mockPublicApi(page: import("@playwright/test").Page) {
   await page.route(`${API}/public/departments`, (route) =>
     route.fulfill({ json: [department] }),
   );
-  await page.route(`${API}/public/departments/**`, (route) =>
-    route.fulfill({ json: department }),
+  await page.route(`${API}/public/departments/grievance-url`, (route) =>
+    route.fulfill({ json: { url: "http://localhost:3000/grievance" } }),
   );
-  await page.route(`${API}/grievance/**/submit`, (route) =>
+  await page.route(`${API}/grievance`, (route) =>
     route.fulfill({
       status: 201,
       json: {
@@ -77,7 +72,6 @@ async function mockPublicApi(page: import("@playwright/test").Page) {
         department: "Student Services",
         status: "Responded",
         priority: "High",
-        subject: "Hostel maintenance",
         created_at: ticket.created_at,
         updated_at: ticket.updated_at,
         responses: [
@@ -116,7 +110,6 @@ async function mockAdminApi(page: import("@playwright/test").Page) {
       name: payload.name,
       code: payload.code,
       description: payload.description || null,
-      qr_token: "examinations-token",
     };
     return route.fulfill({ status: 201, json: department });
   });
@@ -180,25 +173,45 @@ test("public grievance submission", async ({ page }) => {
   await page.goto("/grievance");
   await page.getByLabel("Department *").click();
   await page.getByRole("option", { name: "Student Services" }).click();
-  await page.getByLabel("Name *").fill("Alex Student");
+  await page.getByLabel("Name (optional)").fill("Alex Student");
   await page.getByLabel("Email").fill("alex@example.com");
   await page.getByLabel("Category *").click();
   await page.getByRole("option", { name: "Student Support" }).click();
-  await page.getByLabel("Subject *").fill("Hostel maintenance");
   await page.getByLabel("Description *").fill("The hostel room has a maintenance issue.");
   await page.getByRole("button", { name: "Submit grievance" }).click();
   await expect(page).toHaveURL(/grievance\/success/);
   await expect(page.getByText(ticket.ticket_number)).toBeVisible();
 });
 
-test("department QR grievance flow locks department", async ({ page }) => {
+test("global grievance QR opens a form with free department selection", async ({ page }) => {
   await mockPublicApi(page);
-  await page.goto("/grievance/qr-token-123");
-  await expect(page.getByText("Student Services", { exact: true }).first()).toBeVisible();
-  await page.getByLabel("Name *").fill("QR Student");
+  await mockAdminApi(page);
+  await page.addInitScript(() =>
+    window.localStorage.setItem("college_grievance_admin_token", "test-admin-token"),
+  );
+  await page.goto("/admin/grievance-qr");
+  await expect(
+    page.getByRole("img", { name: "Global college grievance form QR code" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "http://localhost:3000/grievance" })).toHaveAttribute(
+    "href",
+    "http://localhost:3000/grievance",
+  );
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download QR" }).click();
+  expect((await downloadPromise).suggestedFilename()).toBe("college-grievance-qr.svg");
+  await page.evaluate(() => {
+    window.print = () => {
+      document.documentElement.dataset.printRequested = "true";
+    };
+  });
+  await page.getByRole("button", { name: "Print QR" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-print-requested", "true");
+  await page.goto("/grievance");
+  await page.getByLabel("Department *").click();
+  await page.getByRole("option", { name: "Student Services" }).click();
   await page.getByLabel("Category *").click();
   await page.getByRole("option", { name: "Facilities" }).click();
-  await page.getByLabel("Subject *").fill("Library air conditioning");
   await page.getByLabel("Description *").fill("The library air conditioner is not working.");
   await page.getByRole("button", { name: "Submit grievance" }).click();
   await expect(page).toHaveURL(/grievance\/success/);
@@ -231,11 +244,13 @@ test("admin ticket filtering and detail viewing", async ({ page }) => {
   );
   await page.goto("/admin/tickets");
   await expect(page.getByText(ticket.ticket_number)).toBeVisible();
-  await page.getByPlaceholder("Ticket, name, or subject").fill("Hostel");
+  await page.getByPlaceholder("Ticket or name").fill("GRV-");
   await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page.getByText("Not provided")).toBeVisible();
   await page.getByRole("link", { name: ticket.ticket_number }).click();
   await expect(page).toHaveURL(/\/admin\/tickets\/1$/);
   await expect(page.getByText("The hostel room has a maintenance issue.")).toBeVisible();
+  await expect(page.getByText("Not provided")).toBeVisible();
 });
 
 test("admin status, priority, and response updates", async ({ page }) => {
@@ -276,10 +291,9 @@ test("attachment upload and authenticated download", async ({ page }) => {
   await page.goto("/grievance");
   await page.getByLabel("Department *").click();
   await page.getByRole("option", { name: "Student Services" }).click();
-  await page.getByLabel("Name *").fill("Upload Student");
+  await page.getByLabel("Name (optional)").fill("Upload Student");
   await page.getByLabel("Category *").click();
   await page.getByRole("option", { name: "Student Support" }).click();
-  await page.getByLabel("Subject *").fill("Attachment grievance");
   await page.getByLabel("Description *").fill("This grievance contains an uploaded PDF.");
   await page.getByLabel("Attachment").setInputFiles({
     name: "evidence.pdf",

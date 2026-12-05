@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
+from app.core.config import settings
 from app.db.database import Base, get_db
 from app.main import app
 from app.models import Department, Ticket
@@ -23,7 +24,6 @@ def grievance_client():
             name="Student Services",
             code="STUDENT",
             description="Student support",
-            qr_token="public-department-token",
         )
         db.add(department)
         db.commit()
@@ -44,12 +44,12 @@ def grievance_client():
 
 def valid_submission():
     return {
+        "department_id": 1,
         "submitter_type": "Student",
         "submitter_name": "Test Student",
         "submitter_email": "student@example.com",
         "submitter_phone": "+1 555 123 4567",
         "category": "Academic",
-        "subject": "Course schedule issue",
         "description": "The published course schedule has an incorrect room assignment.",
         "attachment": "pending-upload-placeholder",
     }
@@ -59,7 +59,7 @@ def test_public_submission_without_authentication(grievance_client):
     client, _, department_id = grievance_client
 
     response = client.post(
-        "/grievance/public-department-token/submit",
+        "/grievance",
         json=valid_submission(),
     )
 
@@ -71,39 +71,53 @@ def test_public_submission_without_authentication(grievance_client):
     assert body["status"] == "Submitted"
 
 
-def test_public_submission_alias_route(grievance_client):
+def test_public_submission_accepts_optional_name(grievance_client):
     client, _, _ = grievance_client
     payload = valid_submission()
     payload["submitter_type"] = "Teacher"
+    payload.pop("submitter_name")
 
-    response = client.post(
-        "/grievance/public-department-token",
-        json=payload,
-    )
+    response = client.post("/grievance", json=payload)
 
     assert response.status_code == 201
     assert response.json()["submitter_type"] == "Teacher"
+    with Session(grievance_client[1]) as db:
+        ticket = db.query(Ticket).filter_by(ticket_number=response.json()["ticket_number"]).one()
+        assert ticket.submitter_name is None
 
 
-def test_unknown_department_token_returns_404(grievance_client):
+def test_public_submission_normalizes_blank_name_and_email(grievance_client):
+    client, engine, _ = grievance_client
+    payload = valid_submission()
+    payload["submitter_name"] = " "
+    payload["submitter_email"] = ""
+
+    response = client.post("/grievance", json=payload)
+
+    assert response.status_code == 201
+    with Session(engine) as db:
+        ticket = db.query(Ticket).filter_by(ticket_number=response.json()["ticket_number"]).one()
+        assert ticket.submitter_name is None
+        assert ticket.submitter_email is None
+
+
+def test_unknown_department_id_returns_404(grievance_client):
     client, _, _ = grievance_client
+    payload = valid_submission()
+    payload["department_id"] = 99999
 
-    response = client.post(
-        "/grievance/unknown-token/submit",
-        json=valid_submission(),
-    )
+    response = client.post("/grievance", json=payload)
 
     assert response.status_code == 404
-    assert response.json()["detail"] == "Department grievance link not found"
+    assert response.json()["detail"] == "Department not found"
 
 
 @pytest.mark.parametrize(
     ("field", "value"),
     [
+        ("department_id", 0),
         ("submitter_type", "Staff"),
-        ("submitter_name", ""),
         ("category", ""),
-        ("subject", "short"),
         ("description", "short"),
         ("submitter_email", "not-an-email"),
         ("submitter_phone", "abc"),
@@ -118,10 +132,7 @@ def test_invalid_submission_fields_return_validation_error(
     payload = valid_submission()
     payload[field] = value
 
-    response = client.post(
-        "/grievance/public-department-token/submit",
-        json=payload,
-    )
+    response = client.post("/grievance", json=payload)
 
     assert response.status_code == 422
 
@@ -137,7 +148,6 @@ def test_ticket_number_collision_returns_conflict(grievance_client, monkeypatch)
                 submitter_type="Student",
                 submitter_name="Existing Student",
                 category="Academic",
-                subject="Existing subject",
                 description="Existing description",
                 status="Submitted",
             )
@@ -149,10 +159,7 @@ def test_ticket_number_collision_returns_conflict(grievance_client, monkeypatch)
         lambda db: "GRV-COLLISION",
     )
 
-    response = client.post(
-        "/grievance/public-department-token/submit",
-        json=valid_submission(),
-    )
+    response = client.post("/grievance", json=valid_submission())
 
     assert response.status_code == 409
 
@@ -164,11 +171,27 @@ def test_public_department_discovery(grievance_client):
     assert listed.status_code == 200
     assert listed.json()[0]["id"] == department_id
     assert listed.json()[0]["name"] == "Student Services"
-    assert "qr_token" in listed.json()[0]
+    assert set(listed.json()[0]) == {"id", "name", "code", "description"}
 
-    details = client.get("/public/departments/public-department-token")
-    assert details.status_code == 200
-    assert details.json()["code"] == "STUDENT"
 
-    missing = client.get("/public/departments/missing-token")
-    assert missing.status_code == 404
+def test_department_specific_public_routes_are_removed(grievance_client):
+    client, _, _ = grievance_client
+
+    department_lookup = client.get("/public/departments/old-token")
+    token_submission = client.post(
+        "/grievance/old-token/submit",
+        json=valid_submission(),
+    )
+
+    assert department_lookup.status_code == 404
+    assert token_submission.status_code == 404
+
+
+def test_global_grievance_url_uses_public_base_url(grievance_client, monkeypatch):
+    client, _, _ = grievance_client
+    monkeypatch.setattr(settings, "public_base_url", "https://grievances.example.edu/")
+
+    response = client.get("/public/departments/grievance-url")
+
+    assert response.status_code == 200
+    assert response.json()["url"] == "https://grievances.example.edu/grievance"
