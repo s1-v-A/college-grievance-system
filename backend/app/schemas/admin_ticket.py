@@ -87,6 +87,3 @@ class AdminTicketDetail(BaseModel):
     created_at: datetime
     updated_at: datetime
     responses: list[TicketResponseHistory]
-    attachment_original_name: str | None = None
-    attachment_content_type: str | None = None
-    attachment_size: int | None = None

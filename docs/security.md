@@ -63,17 +63,6 @@ The FastAPI backend must:
 - Prevent unauthorized ticket access
 - Avoid exposing sensitive information in API responses
 
-## File Uploads
-
-If attachments are supported:
-
-- Validate file type
-- Validate file size
-- Generate safe file names
-- Do not trust the original file name
-- Prevent executable files from being uploaded
-- Store uploaded files separately from application code
-
 ## Logging
 
 Do not log sensitive personal information unnecessarily.

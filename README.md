@@ -1,8 +1,8 @@
 # College Grievance & Support System
 
 V1 provides public grievance submission and tracking, a global grievance QR,
-admin ticket management, department management, secure attachment downloads,
-and Playwright end-to-end coverage.
+admin ticket management, department management, and Playwright end-to-end coverage.
+Grievances do not support file attachments in V1.
 
 ## Stack
 
@@ -88,9 +88,6 @@ cd ../backend
 - Set `DATABASE_URL` to the production PostgreSQL connection.
 - Set `PUBLIC_BASE_URL` to the public frontend HTTPS origin.
 - Set `CORS_ORIGINS` to the exact frontend HTTPS origins.
-- Set `ATTACHMENT_STORAGE_DIR` to a persistent path outside the application
-  source tree and grant the backend process write access.
-- Set `ATTACHMENT_MAX_BYTES` as appropriate; the default is 5 MB.
 - Deploy FastAPI and Next.js behind HTTPS.
 - Run `alembic upgrade head` during backend deployment.
 - Keep `.env`, private keys, password hashes, JWT secrets, and database

@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { AlertCircle, Download, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 
 import {
   addTicketResponse,
-  downloadTicketAttachment,
   getAdminTicket,
   updateTicketPriority,
   updateTicketStatus,
@@ -88,25 +87,6 @@ export default function AdminTicketDetailPage() {
     }
   }
 
-  async function downloadAttachment() {
-    setError("");
-    if (!ticket) return;
-    try {
-      const result = await downloadTicketAttachment(
-        ticketId,
-        ticket.attachment_original_name || "attachment",
-      );
-      const url = URL.createObjectURL(result.blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = result.filename;
-      anchor.click();
-      URL.revokeObjectURL(url);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not download attachment.");
-    }
-  }
-
   if (loading) {
     return (
       <div className="flex items-center gap-2 text-muted-foreground">
@@ -167,27 +147,6 @@ export default function AdminTicketDetailPage() {
                   <p>{ticket.submitter_phone || "Not provided"}</p>
                 </div>
               </div>
-              {ticket.attachment_original_name && (
-                <div className="rounded-lg border p-3">
-                  <p className="text-sm text-muted-foreground">Attachment</p>
-                  <p className="font-medium">{ticket.attachment_original_name}</p>
-                  {ticket.attachment_size && (
-                    <p className="text-xs text-muted-foreground">
-                      {(ticket.attachment_size / 1024).toFixed(1)} KB
-                    </p>
-                  )}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="mt-3"
-                    onClick={() => void downloadAttachment()}
-                  >
-                    <Download />
-                    Download
-                  </Button>
-                </div>
-              )}
             </CardContent>
           </Card>
 

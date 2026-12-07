@@ -45,6 +45,8 @@ A grievance contains:
 - Status
 - Admin response
 
+Grievances do not support file attachments in V1.
+
 Additional fields will be decided later.
 
 ## Initial Statuses

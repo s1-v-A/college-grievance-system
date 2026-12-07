@@ -1,11 +1,7 @@
 from fastapi import APIRouter, Depends, Query
-from fastapi import HTTPException, status
-from fastapi.responses import FileResponse
-from pathlib import Path
 from sqlalchemy.orm import Session
 
 from app.core.auth import get_current_admin
-from app.core.config import settings
 from app.db.database import get_db
 from app.models import Admin
 from app.schemas.admin_ticket import (
@@ -96,39 +92,3 @@ def create_ticket_response(
     admin: Admin = Depends(get_current_admin),
 ):
     return add_ticket_response(db, ticket_id, admin, payload.message)
-
-
-@router.get("/{ticket_id}/attachment")
-def download_ticket_attachment(
-    ticket_id: int,
-    db: Session = Depends(get_db),
-    _: Admin = Depends(get_current_admin),
-):
-    ticket = get_ticket(db, ticket_id)
-    if not ticket.attachment_path:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Attachment not found",
-        )
-
-    storage_root = settings.attachment_storage_dir.resolve()
-    try:
-        path = Path(ticket.attachment_path).resolve()
-        path.relative_to(storage_root)
-    except (OSError, ValueError):
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Attachment not found",
-        )
-    if not path.is_file():
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Attachment not found",
-        )
-
-    return FileResponse(
-        path,
-        filename=ticket.attachment_original_name or "attachment",
-        media_type=ticket.attachment_content_type or "application/octet-stream",
-        headers={"X-Content-Type-Options": "nosniff"},
-    )

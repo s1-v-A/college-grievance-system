@@ -66,9 +66,6 @@ export type AdminTicketDetail = AdminTicket & {
     message: string;
     created_at: string;
   }>;
-  attachment_original_name: string | null;
-  attachment_content_type: string | null;
-  attachment_size: number | null;
 };
 
 async function readError(response: Response) {
@@ -129,11 +126,20 @@ export async function getPublicDepartments(): Promise<PublicDepartment[]> {
 }
 
 export async function submitGrievance(
-  payload: FormData,
+  payload: {
+    department_id: number;
+    submitter_type: "Student" | "Teacher";
+    submitter_name: string | null;
+    submitter_email: string | null;
+    submitter_phone: string | null;
+    category: string;
+    description: string;
+  },
 ): Promise<SubmissionResponse> {
   const response = await fetch(`${API_BASE_URL}/grievance`, {
     method: "POST",
-    body: payload,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
   });
   if (!response.ok) throw new Error(await readError(response));
   return response.json();
@@ -242,18 +248,6 @@ export async function addTicketResponse(
   });
   if (!response.ok) throw new Error(await readError(response));
   return response.json();
-}
-
-export async function downloadTicketAttachment(
-  id: number,
-  fallbackFilename = "attachment",
-) {
-  const response = await adminRequest(`/admin/tickets/${id}/attachment`);
-  if (!response.ok) throw new Error(await readError(response));
-  const blob = await response.blob();
-  const disposition = response.headers.get("content-disposition") || "";
-  const match = disposition.match(/filename="?([^";]+)"?/);
-  return { blob, filename: match?.[1] || fallbackFilename };
 }
 
 export async function getDepartments(): Promise<Department[]> {

@@ -11,7 +11,6 @@
 
 - Description — Required
 - Category — Required
-- Attachment — Optional
 - Priority — Set by Admin
 
 ## Automatically Generated

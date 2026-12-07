@@ -15,7 +15,6 @@
 - Phone
 - Category
 - Description
-- Attachment
 - Submit button
 
 ### 3. Submission Success Page
@@ -54,7 +53,6 @@
 - Ticket information
 - Submitter information
 - Description
-- Attachment
 - Status
 - Priority
 - Response history

@@ -36,7 +36,7 @@ export function GrievanceForm() {
   const [loadingDepartments, setLoadingDepartments] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [submitterType, setSubmitterType] = useState("Student");
+  const [submitterType, setSubmitterType] = useState<"Student" | "Teacher">("Student");
   const [category, setCategory] = useState("");
 
   useEffect(() => {
@@ -61,28 +61,21 @@ export function GrievanceForm() {
     }
 
     const form = new FormData(event.currentTarget);
-    form.set("department_id", departmentId);
-    form.set("submitter_type", submitterType);
-    form.set("category", category);
-
-    const attachment = form.get("attachment");
-    if (attachment instanceof File && attachment.size > 0) {
-      const allowedTypes = ["application/pdf", "image/png", "image/jpeg"];
-      if (!allowedTypes.includes(attachment.type)) {
-        setError("Only PDF, PNG, and JPEG attachments are allowed.");
-        return;
-      }
-      if (attachment.size > 5 * 1024 * 1024) {
-        setError("The attachment must be 5 MB or smaller.");
-        return;
-      }
-    } else {
-      form.delete("attachment");
-    }
+    const submitterName = String(form.get("submitter_name") || "").trim();
+    const submitterEmail = String(form.get("submitter_email") || "").trim();
+    const submitterPhone = String(form.get("submitter_phone") || "").trim();
 
     setSubmitting(true);
     try {
-      const result = await submitGrievance(form);
+      const result = await submitGrievance({
+        department_id: Number(departmentId),
+        submitter_type: submitterType,
+        submitter_name: submitterName || null,
+        submitter_email: submitterEmail || null,
+        submitter_phone: submitterPhone || null,
+        category,
+        description: String(form.get("description") || "").trim(),
+      });
       const departmentName =
         departments.find((department) => department.id === Number(departmentId))?.name ||
         "Department";
@@ -143,7 +136,14 @@ export function GrievanceForm() {
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="submitter_type">Submitter type *</Label>
-              <Select value={submitterType} onValueChange={setSubmitterType}>
+              <Select
+                value={submitterType}
+                onValueChange={(value) => {
+                  if (value === "Student" || value === "Teacher") {
+                    setSubmitterType(value);
+                  }
+                }}
+              >
                 <SelectTrigger id="submitter_type" className="h-10 w-full">
                   <SelectValue />
                 </SelectTrigger>
@@ -209,19 +209,6 @@ export function GrievanceForm() {
               maxLength={10000}
               rows={7}
             />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="attachment">Attachment</Label>
-            <Input
-              id="attachment"
-              name="attachment"
-              type="file"
-              accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
-            />
-            <p className="text-xs text-muted-foreground">
-              PDF, PNG, or JPEG. Maximum 5 MB.
-            </p>
           </div>
 
           <Button type="submit" size="lg" className="w-full" disabled={submitting}>

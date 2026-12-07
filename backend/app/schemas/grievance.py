@@ -18,7 +18,6 @@ class GrievanceSubmission(BaseModel):
     submitter_phone: str | None = Field(default=None, max_length=50)
     category: str = Field(min_length=2, max_length=100)
     description: str = Field(min_length=10, max_length=10000)
-    attachment: str | None = Field(default=None, max_length=500)
 
     @field_validator(
         "submitter_name",
@@ -51,15 +50,6 @@ class GrievanceSubmission(BaseModel):
         if value and not re.fullmatch(r"\+?[0-9][0-9 ()-]{5,49}", value):
             raise ValueError("Invalid phone number")
         return value or None
-
-    @field_validator("attachment")
-    @classmethod
-    def validate_attachment_placeholder(cls, value: str | None) -> str | None:
-        if value is None:
-            return None
-        value = value.strip()
-        return value or None
-
 
 class GrievanceSubmissionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

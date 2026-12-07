@@ -47,11 +47,8 @@
 - Secure ticket access
 - Display permitted status and responses
 
-## Phase 8 — File Uploads
-- Implement attachment upload
-- Validate file type and size
-- Secure file storage
-- Allow admin to access attachments
+## Phase 8 — File Attachments (Removed from V1)
+- File attachments are not supported in V1.
 
 ## Phase 9 — Testing
 - Backend unit tests
@@ -64,7 +61,6 @@
 ## Phase 10 — Security Review
 - Input validation
 - Authorization checks
-- File upload security
 - Authentication security
 - Ticket access security
 - Sensitive data and logging review

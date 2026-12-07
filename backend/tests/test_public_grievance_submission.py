@@ -51,7 +51,6 @@ def valid_submission():
         "submitter_phone": "+1 555 123 4567",
         "category": "Academic",
         "description": "The published course schedule has an incorrect room assignment.",
-        "attachment": "pending-upload-placeholder",
     }
 
 
@@ -69,6 +68,27 @@ def test_public_submission_without_authentication(grievance_client):
     assert body["department_id"] == department_id
     assert body["submitter_type"] == "Student"
     assert body["status"] == "Submitted"
+    assert set(body) == {
+        "id",
+        "ticket_number",
+        "department_id",
+        "submitter_type",
+        "status",
+        "created_at",
+    }
+
+
+def test_public_submission_rejects_multipart(grievance_client):
+    client, engine, _ = grievance_client
+
+    response = client.post(
+        "/grievance",
+        files={"description": (None, "A grievance submitted as multipart data.")},
+    )
+
+    assert response.status_code == 422
+    with Session(engine) as db:
+        assert db.query(Ticket).count() == 0
 
 
 def test_public_submission_accepts_optional_name(grievance_client):

@@ -33,6 +33,8 @@ PostgreSQL Database
 
 Used by students and teachers.
 
+Grievances do not support file attachments in V1.
+
 Flow:
 
 QR Code / Website

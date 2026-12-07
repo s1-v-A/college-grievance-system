@@ -101,6 +101,8 @@ def test_list_and_get_ticket_details(ticket_client):
     assert details.status_code == 200
     assert details.json()["department_name"] == "Academic Office"
     assert details.json()["responses"] == []
+    assert not any(key.startswith("attachment_") for key in details.json())
+    assert not any(key.startswith("attachment_") for key in listed.json()[0])
 
 
 def test_unknown_ticket_returns_404(ticket_client):

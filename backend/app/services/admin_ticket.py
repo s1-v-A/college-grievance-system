@@ -87,9 +87,6 @@ def ticket_detail(ticket: Ticket) -> dict:
             ticket.responses,
             key=lambda response: (response.created_at, response.id),
         ),
-        "attachment_original_name": ticket.attachment_original_name,
-        "attachment_content_type": ticket.attachment_content_type,
-        "attachment_size": ticket.attachment_size,
     }
 
 

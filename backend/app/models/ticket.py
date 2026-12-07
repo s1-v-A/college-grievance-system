@@ -33,11 +33,6 @@ class Ticket(Base):
     category: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     priority: Mapped[str | None] = mapped_column(String(50), nullable=True)
-    attachment_original_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    attachment_stored_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
-    attachment_content_type: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    attachment_size: Mapped[int | None] = mapped_column(nullable=True)
-    attachment_path: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     status: Mapped[str] = mapped_column(
         String(50),
         default="Submitted",

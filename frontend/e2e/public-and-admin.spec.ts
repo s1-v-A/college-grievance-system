@@ -39,9 +39,6 @@ const ticket = {
     message: string;
     created_at: string;
   }>,
-  attachment_original_name: "evidence.pdf",
-  attachment_content_type: "application/pdf",
-  attachment_size: 18,
 };
 
 async function mockPublicApi(page: import("@playwright/test").Page) {
@@ -123,24 +120,8 @@ async function mockAdminApi(page: import("@playwright/test").Page) {
   await page.route(`${API}/admin/tickets`, (route) =>
     route.fulfill({ json: [ticket] }),
   );
-  await page.route(`${API}/admin/tickets/1/attachment`, (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/pdf",
-      headers: { "content-disposition": 'attachment; filename="evidence.pdf"' },
-      body: "%PDF-1.4-test",
-    }),
-  );
   await page.route(`${API}/admin/tickets/**`, (route) => {
     const method = route.request().method();
-    if (route.request().url().endsWith("/attachment")) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/pdf",
-        headers: { "content-disposition": 'attachment; filename="evidence.pdf"' },
-        body: "%PDF-1.4-test",
-      });
-    }
     if (method === "GET") return route.fulfill({ json: ticket });
     return route.fulfill({ json: { ...ticket } });
   });
@@ -170,6 +151,25 @@ test("unknown pages show 404 navigation", async ({ page }) => {
 
 test("public grievance submission", async ({ page }) => {
   await mockPublicApi(page);
+  let submissionRequest: { contentType: string | null; body: Record<string, unknown> } | undefined;
+  await page.route(`${API}/grievance`, async (route) => {
+    const request = route.request();
+    submissionRequest = {
+      contentType: request.headers()["content-type"] || null,
+      body: request.postDataJSON() as Record<string, unknown>,
+    };
+    await route.fulfill({
+      status: 201,
+      json: {
+        id: 1,
+        ticket_number: ticket.ticket_number,
+        department_id: 1,
+        submitter_type: "Student",
+        status: "Submitted",
+        created_at: ticket.created_at,
+      },
+    });
+  });
   await page.goto("/grievance");
   await page.getByLabel("Department *").click();
   await page.getByRole("option", { name: "Student Services" }).click();
@@ -178,9 +178,17 @@ test("public grievance submission", async ({ page }) => {
   await page.getByLabel("Category *").click();
   await page.getByRole("option", { name: "Student Support" }).click();
   await page.getByLabel("Description *").fill("The hostel room has a maintenance issue.");
+  await expect(page.getByLabel("Attachment")).toHaveCount(0);
   await page.getByRole("button", { name: "Submit grievance" }).click();
   await expect(page).toHaveURL(/grievance\/success/);
   await expect(page.getByText(ticket.ticket_number)).toBeVisible();
+  expect(submissionRequest?.contentType).toContain("application/json");
+  expect(submissionRequest?.body).toMatchObject({
+    department_id: 1,
+    submitter_type: "Student",
+    submitter_name: "Alex Student",
+    category: "Student Support",
+  });
 });
 
 test("global grievance QR opens a form with free department selection", async ({ page }) => {
@@ -283,32 +291,4 @@ test("department create and edit UI", async ({ page }) => {
   await page.getByLabel("Department name").fill("Student Experience");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Student Experience")).toBeVisible();
-});
-
-test("attachment upload and authenticated download", async ({ page }) => {
-  await mockPublicApi(page);
-  await mockAdminApi(page);
-  await page.goto("/grievance");
-  await page.getByLabel("Department *").click();
-  await page.getByRole("option", { name: "Student Services" }).click();
-  await page.getByLabel("Name (optional)").fill("Upload Student");
-  await page.getByLabel("Category *").click();
-  await page.getByRole("option", { name: "Student Support" }).click();
-  await page.getByLabel("Description *").fill("This grievance contains an uploaded PDF.");
-  await page.getByLabel("Attachment").setInputFiles({
-    name: "evidence.pdf",
-    mimeType: "application/pdf",
-    buffer: Buffer.from("%PDF-1.4-test"),
-  });
-  await page.getByRole("button", { name: "Submit grievance" }).click();
-  await expect(page).toHaveURL(/grievance\/success/);
-
-  await page.addInitScript(() =>
-    window.localStorage.setItem("college_grievance_admin_token", "test-admin-token"),
-  );
-  await page.goto("/admin/tickets/1");
-  const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download" }).click();
-  const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe("evidence.pdf");
 });
